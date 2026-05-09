@@ -86,7 +86,7 @@ const CardSwap = ({
     const order = useRef(Array.from({ length: childArr.length }, (_, i) => i));
 
     const tlRef = useRef<gsap.core.Timeline | null>(null);
-    const intervalRef = useRef<number>();
+    const intervalRef = useRef<number | undefined>(undefined);
     const container = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -177,19 +177,19 @@ const CardSwap = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [cardDistance, verticalDistance, delay, pauseOnHover, skewAmount, easing]);
 
-    const rendered = childArr.map((child, i) =>
-        isValidElement(child)
-            ? cloneElement(child as React.ReactElement<any>, {
-                key: i,
-                ref: refs[i],
-                style: { width, height, ...(child.props.style ?? {}) },
-                onClick: (e: any) => {
-                    child.props.onClick?.(e);
-                    onCardClick?.(i);
-                }
-            })
-            : child
-    );
+    const rendered = childArr.map((child, i) => {
+        if (!isValidElement(child)) return child;
+        const typed = child as React.ReactElement<any>;
+        return cloneElement(typed, {
+            key: i,
+            ref: refs[i],
+            style: { width, height, ...(typed.props.style ?? {}) },
+            onClick: (e: any) => {
+                typed.props.onClick?.(e);
+                onCardClick?.(i);
+            }
+        });
+    });
 
     return (
         <div
